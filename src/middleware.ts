@@ -10,13 +10,17 @@ export async function middleware(request: NextRequest) {
     {
       cookies: {
         getAll() { return request.cookies.getAll() },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
-          supabaseResponse = NextResponse.next({ request })
-          cookiesToSet.forEach(({ name, value, options }) =>
-            supabaseResponse.cookies.set(name, value, options)
-          )
-        },
+        setAll(cookiesToSet: { name: string; value: string; options?: any }[]) {
+  cookiesToSet.forEach((cookie) => {
+    request.cookies.set(cookie.name, cookie.value)
+  })
+
+  supabaseResponse = NextResponse.next({ request })
+
+  cookiesToSet.forEach((cookie) => {
+    supabaseResponse.cookies.set(cookie.name, cookie.value, cookie.options)
+  })
+},
       },
     }
   )
